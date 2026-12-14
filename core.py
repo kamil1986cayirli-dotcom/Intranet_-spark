@@ -191,12 +191,21 @@ CSS = f"""
   .st-key-menu [data-testid="stPageLink"], .st-key-menu [data-testid="stPopover"] {{ margin:0 !important; }}
   .st-key-menu [data-testid="stPageLink"] a, .st-key-menu [data-testid="stPopover"] button {{
       background:transparent !important; border:none !important; box-shadow:none !important;
-      padding:0 8px !important; height:38px; min-height:38px; display:flex; align-items:center; margin:0 !important; }}
-  .st-key-menu > div {{ align-items:center !important; }}
-  .st-key-menu [data-testid="stPageLink"] p {{ margin:0 !important; line-height:38px; }}
-  .st-key-menu [data-testid="stPopover"] button svg, .st-key-menu [data-testid="stPopover"] button [data-testid="stIconMaterial"] {{ display:none; }}
+      padding:0 9px !important; height:38px; min-height:38px; display:flex; align-items:center; margin:0 !important; }}
+  .st-key-menu p {{ margin:0 !important; line-height:1.2 !important; }}
+  .st-key-menu [data-testid="stMarkdownContainer"] {{ display:flex; align-items:center; width:auto !important; flex:0 0 auto !important; }}
+  .st-key-menu [data-testid="stMarkdownContainer"], .st-key-menu [data-testid="stMarkdownContainer"] p {{ width:auto !important; max-width:none !important; overflow:visible !important; text-overflow:clip !important; }}
+  .st-key-menu button * {{ min-width:auto !important; max-width:none !important; overflow:visible !important; }}
+  .st-key-menu a > *, .st-key-menu button > div, .st-key-menu button > div > div {{ width:auto !important; flex:0 0 auto !important; }}
+  .st-key-logo {{ overflow:visible; flex:0 0 auto !important; }}
+  .st-key-menu {{ flex:1 1 auto !important; min-width:0; }}
+  @media (max-width:1380px) {{ .logo-yazi {{ display:none; }} .st-key-menu [data-testid="stPageLink"] a, .st-key-menu [data-testid="stPopover"] button {{ padding:0 5px !important; }} .st-key-menu p {{ font-size:11.5px !important; }} }}
+  .st-key-logo > div {{ overflow:visible; }}
+  .st-key-menu [data-testid="stPopoverButton"] > div > div:last-child {{ display:none !important; }}
+  .st-key-menu [data-testid="stPopover"] button {{ padding-right:14px !important; }}
+  @media (max-width:1380px) {{ .st-key-menu [data-testid="stPopover"] button {{ padding-right:10px !important; }} }}
   .st-key-menu [data-testid="stPageLink"] p, .st-key-menu [data-testid="stPopover"] button p {{
-      font-weight:600 !important; font-size:12.5px !important; text-transform:uppercase; color:#0f0f0f !important; letter-spacing:0; white-space:nowrap; }}
+      font-weight:600 !important; font-size:12px !important; text-transform:uppercase; color:#0f0f0f !important; letter-spacing:0; white-space:nowrap; }}
   .st-key-menu [data-testid="stPageLink"] a:hover p, .st-key-menu [data-testid="stPopover"] button:hover p {{ color:{MAVI_AKTIF} !important; }}
   .st-key-menu [data-testid="stPageLink"] a[aria-current="page"] p {{ color:{MAVI_AKTIF} !important; }}
   .st-key-logo [data-testid="stPageLink"] a {{ padding:0 !important; }}
@@ -205,7 +214,9 @@ CSS = f"""
   [data-testid="stPopoverBody"] [data-testid="stPageLink"] p {{ font-size:13.5px; font-weight:500; }}
 
   /* Mavi karşılama bandı */
-  .st-key-karsilama {{ background:{MAVI_KOYU}; padding:16px 22px 10px 22px; margin-top:-2px; }}
+  .st-key-karsilama {{ background:{MAVI_KOYU}; padding:16px 22px 18px 22px; margin-top:-2px; height:auto !important; overflow:visible !important; }}
+  .st-key-karsilama p {{ margin:0 !important; }}
+  .st-key-karsilama [data-testid="stForm"] {{ padding:0; }}
   .st-key-karsilama p, .st-key-karsilama div {{ color:#fff; }}
   .st-key-karsilama input {{ color:#222 !important; background:#fff !important; border-radius:0 !important; }}
   .st-key-karsilama button {{ background:{SARI_SITE} !important; border:none !important; border-radius:0 !important; }}
@@ -341,11 +352,11 @@ def _giris_formu():
 def ust_alan():
     """ispark.istanbul ile aynı düzende header: logo, büyük harf menü, arama ve kullanıcı."""
     with st.container(key="header", horizontal=True, vertical_alignment="center", gap="small", wrap=False):
-        with st.container(key="logo", width=190):
+        with st.container(key="logo", width="content"):
             st.markdown(f'<div style="display:flex;align-items:center;gap:10px">'
-                        f'<img src="{LOGO_URL}" alt="İSPARK" style="height:40px">'
-                        f'<span style="font-size:10px;color:#555;border-left:1px solid #ccc;padding-left:8px;'
-                        f'line-height:1.25">Kurumsal<br>İntranet</span></div>', unsafe_allow_html=True)
+                        f'<img src="{LOGO_URL}" alt="İSPARK" style="height:36px;width:auto;flex:0 0 auto">'
+                        f'<span style="font-size:10.5px;color:#555;border-left:1px solid #ccc;padding-left:8px;'
+                        f'line-height:1.25;white-space:nowrap;flex:0 0 auto" class="logo-yazi">Kurumsal<br>İntranet</span></div>', unsafe_allow_html=True)
         with st.container(key="menu", horizontal=True, vertical_alignment="center", gap=None, wrap=False,
                           horizontal_alignment="center"):
             for ad, hedef in MENU:
