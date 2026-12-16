@@ -30,3 +30,7 @@ Her sayfada: sağ üstte aynı yerde tek arama kutusu (kişi, belge, uygulama, d
 - Dış kaynaklar: Open-Meteo (hava), TRT Haber ve AA RSS (gündem), İBB Açık Veri İSPARK servisi (doluluk). Erişilemezse sayfa yedek içerikle çalışır.
 
 Yerelde: `pip install -r requirements.txt && streamlit run app.py`
+
+Kurum içi sunucu (Docker): `.streamlit/secrets.toml` dosyasını oluşturun, ardından `docker compose up -d --build`. Veritabanı `intranet-data` biriminde (`/data/intranet.db`) tutulur; yol `INTRANET_DB` ortam değişkeniyle değiştirilebilir.
+
+Ayrıntılı kurulum ve aktarım dokümanı: https://claude.ai/artifact/4ALFHAqU7zBRArpfH5VhrD

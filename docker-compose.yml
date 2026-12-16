@@ -1,0 +1,18 @@
+services:
+  intranet:
+    build: .
+    image: ispark-intranet:latest
+    container_name: ispark-intranet
+    restart: unless-stopped
+    ports:
+      - "8501:8501"          # ters vekil (IIS/nginx) aynı sunucudaysa "127.0.0.1:8501:8501" yapın
+    volumes:
+      - intranet-data:/data  # SQLite dosyası burada kalıcı tutulur
+      - ./.streamlit/secrets.toml:/app/.streamlit/secrets.toml:ro
+    environment:
+      - TZ=Europe/Istanbul
+      # Kurum vekil sunucusu varsa:
+      # - HTTPS_PROXY=http://proxy.ispark.local:8080
+
+volumes:
+  intranet-data:

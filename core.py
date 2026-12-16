@@ -1,5 +1,6 @@
 """İSPARK İntranet — ortak altyapı: veritabanı, görünüm, kullanıcı, arama, ölçümleme."""
 import html
+import os
 import sqlite3
 from datetime import date, datetime
 from pathlib import Path
@@ -8,7 +9,7 @@ import requests
 import streamlit as st
 
 BASE = Path(__file__).parent
-DB_PATH = BASE / "intranet.db"
+DB_PATH = Path(os.environ.get("INTRANET_DB", BASE / "intranet.db"))  # Docker: /data/intranet.db
 LOGO_PATH = BASE / "assets" / "ispark_logo.png"
 
 # Kurumsal renkler (kurumsal kimlik kılavuzundaki HEX kodlarıyla güncelleyin)
