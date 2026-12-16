@@ -49,7 +49,7 @@ if giris_gerekli():
                                 (k.get("id"),), tek=True)
                         st.success(f"{gun:g} iş günlük talebiniz "
                                    f"{'**' + yon['ad'] + '** onayına' if yon else 'yöneticinizin onayına'} gönderildi.")
-        st.caption("Sistem erişimi olmayan saha personeli için kâğıt form: İK-FR-02 (Politika, Prosedür ve Formlar).")
+        st.caption("Sistem erişimi olmayan saha personeli için kâğıt form: İK-FR-02 (İnsan Kaynakları Müdürlüğü'nden temin edilir).")
 
     with tabs[1]:
         df = pd.DataFrame([dict(r) for r in q(

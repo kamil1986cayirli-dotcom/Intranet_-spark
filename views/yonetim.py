@@ -95,8 +95,7 @@ with t[1]:
 with t[2]:
     bugun = date.today().isoformat()
     ic = [dict(r, Kaynak="Haber/Duyuru") for r in q("SELECT baslik AS Ad, sorumlu AS Sahibi, gozden_gecirme FROM icerik")]
-    bl = [dict(r, Kaynak="Belge") for r in q("SELECT kod || ' ' || ad AS Ad, sahibi AS Sahibi, gozden_gecirme FROM belgeler")]
-    df = pd.DataFrame(ic + bl)
+    df = pd.DataFrame(ic)
     df["Durum"] = df["gozden_gecirme"].apply(lambda x: "Süresi geçti" if x < bugun else
                                              ("30 gün içinde" if x < (date.today() + timedelta(days=30)).isoformat() else "Güncel"))
     df = df.rename(columns={"gozden_gecirme": "Gözden geçirme"}).sort_values("Gözden geçirme")

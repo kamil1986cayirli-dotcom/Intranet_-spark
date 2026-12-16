@@ -3,10 +3,11 @@ from datetime import date, datetime, timedelta
 
 import streamlit as st
 
-from core import (q, yaz, e, kullanici, kad, hava_durumu, WMO, GUNLER, AYLAR, tarih_tr, olc, alt_bilgi,
+from core import (q, yaz, e, tr_upper, kullanici, kad, hava_durumu, WMO, GUNLER, AYLAR, tarih_tr, olc, alt_bilgi,
                   haber_bandi, ispark_haberleri)
 from uygulamalar import UYGULAMALAR, url
 
+KISA_GUN = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
 olc("sayfa", "Ana Sayfa")
 k = kullanici()
 bugun = date.today()
@@ -29,7 +30,7 @@ with st.container(key="karsilama"):
                 f"<div style='font-size:13px;opacity:.88'>{tarih_tr(bugun)}{hava_txt}</div>", unsafe_allow_html=True)
     with c2.form("karsilama_arama", border=False):
         a1, a2 = st.columns([4, 1])
-        terim = a1.text_input("Ara", placeholder="Kişi, belge, uygulama, duyuru ara…", label_visibility="collapsed")
+        terim = a1.text_input("Ara", placeholder="Kişi, uygulama, duyuru, fikir ara…", label_visibility="collapsed")
         if a2.form_submit_button("ARA", use_container_width=True) and terim.strip():
             st.session_state["arama_terimi"] = terim.strip()
             st.switch_page("views/arama.py")
@@ -43,7 +44,7 @@ with st.container(key="kutular"):
                ("Personel rehberi", "views/rehber.py", ":material/groups:"),
                ("Otopark doluluk", "views/otoparklar.py", ":material/local_parking:")]
     for col, (ad, hedef, ikon) in zip(cols, kutular):
-        col.page_link(hedef, label=ad, icon=ikon, use_container_width=True)
+        col.page_link(hedef, label=tr_upper(ad), icon=ikon, use_container_width=True)
 
 haber_bandi()
 
@@ -71,7 +72,7 @@ with sol:
             with cols[i % 2]:
                 sinif = "skart onemli" if c["onemli"] else "skart"
                 ozet = c["ozet"][:110] + ("…" if len(c["ozet"]) > 110 else "")
-                st.markdown(f"<div class='{sinif}'><h4>{e(c['baslik'])}</h4>"
+                st.markdown(f"<div class='{sinif}'><h4>{e(tr_upper(c['baslik']))}</h4>"
                             f"<div style='font-size:13px;color:#333'>{e(ozet)}</div>"
                             f"<div class='meta' style='margin-top:6px'>{e(c['birim'])} · {tarih_tr(c['yayin'], False)}</div></div>",
                             unsafe_allow_html=True)
@@ -88,7 +89,7 @@ with sol:
         st.caption("ispark.istanbul'da yayımlanan güncel haberler")
         cols = st.columns(2)
         for i, (baslik, link, tarih) in enumerate(ispark_haberleri()):
-            cols[i % 2].markdown(f"<div class='skart'><h4><a href='{e(link)}' target='_blank'>{e(baslik)}</a></h4>"
+            cols[i % 2].markdown(f"<div class='skart'><h4><a href='{e(link)}' target='_blank'>{e(tr_upper(baslik))}</a></h4>"
                                  f"<div class='meta'>{e(tarih)}{' · ' if tarih else ''}ispark.istanbul ↗</div></div>",
                                  unsafe_allow_html=True)
         st.markdown("<div class='sari-buton' style='text-align:center'>"
@@ -104,7 +105,7 @@ with sol:
 
     a = q("SELECT * FROM anketler WHERE aktif=1 ORDER BY id LIMIT 1", tek=True)
     if a:
-        st.markdown("<div class='bolum'>Anket</div>", unsafe_allow_html=True)
+        st.markdown("<div class='bolum'>ANKET</div>", unsafe_allow_html=True)
         st.markdown(f"**{a['soru']}**")
         oy = q("SELECT secim FROM oylar WHERE anket_id=? AND kullanici=?", (a["id"], kad()), tek=True) if k else None
         if oy:
@@ -141,7 +142,7 @@ with sag:
             satirlar.append(f"{e(o['tur'])}: {e(o['baslik'])} <span class='rozet'>{e(o['durum'])}</span>")
         icerik = "".join(f"<div class='liste-satir'>{s}</div>" for s in satirlar) or \
             "<div class='kucuk'>Bekleyen işiniz yok.</div>"
-        st.markdown(f"<div class='kutu'><div class='baslik'>Bekleyen işlerim</div>{icerik}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='kutu'><div class='baslik'>BEKLEYEN İŞLERİM</div>{icerik}</div>", unsafe_allow_html=True)
 
     favs = [r["uygulama"] for r in q("SELECT uygulama FROM favoriler WHERE kullanici=?", (kad(),))] if k else []
     liste = [u for u in UYGULAMALAR if u[0] in favs] if favs else \
@@ -149,17 +150,17 @@ with sag:
                                             "QlikView Raporlar", "Saha Yönetimi", "BT Destek Talebi")]
     linkler = " · ".join(f"<a href='{url(u[0])}' target='_blank' style='color:#222'>"
                          f"{'EBYS' if 'EBYS' in u[0] else e(u[0])}</a>" for u in liste)
-    st.markdown(f"<div class='kutu'><div class='baslik'>{'Favori uygulamalarım' if favs else 'Sık kullanılan uygulamalar'}"
+    st.markdown(f"<div class='kutu'><div class='baslik'>{'FAVORİ UYGULAMALARIM' if favs else 'SIK KULLANILAN UYGULAMALAR'}"
                 f"</div><div style='font-size:13px;line-height:1.9'>{linkler}</div></div>", unsafe_allow_html=True)
     st.page_link("views/uygulama_sayfasi.py", label="Tüm uygulamalar ve favori düzenle →")
 
     if h:
         g = h["daily"]
         gunler = "".join(
-            f"<div style='flex:1;text-align:center;font-size:11.5px'><b>{GUNLER[date.fromisoformat(g['time'][i]).weekday()][:3]}</b><br>"
+            f"<div style='flex:1;text-align:center;font-size:11.5px'><b>{KISA_GUN[date.fromisoformat(g['time'][i]).weekday()]}</b><br>"
             f"{WMO.get(g['weather_code'][i], '')}<br>{round(g['temperature_2m_max'][i])}° / {round(g['temperature_2m_min'][i])}°</div>"
             for i in range(1, 4))
-        st.markdown(f"<div class='kutu'><div class='baslik'>İstanbul hava durumu</div>"
+        st.markdown(f"<div class='kutu'><div class='baslik'>İSTANBUL HAVA DURUMU</div>"
                     f"<div style='font-size:24px;font-weight:700;color:#004B81'>{round(h['current']['temperature_2m'])}°C "
                     f"<span style='font-size:13px;font-weight:500;color:#333'>{WMO.get(h['current']['weather_code'], '')}</span></div>"
                     f"<div style='display:flex;margin-top:6px'>{gunler}</div></div>", unsafe_allow_html=True)
@@ -189,7 +190,7 @@ with sag:
         parca += "<b>Aramıza katılanlar</b><br>" + "<br>".join(
             f"{e(y['ad'])} <span class='kucuk'>· {e(y['unvan'])}</span>" for y in yeni) + "<br><br>"
     parca += f"<b>Bugünün menüsü</b><br>{menu[bugun.weekday()]}"
-    st.markdown(f"<div class='kutu'><div class='baslik'>Bu hafta</div><div style='font-size:13px'>{parca}</div></div>",
+    st.markdown(f"<div class='kutu'><div class='baslik'>BU HAFTA</div><div style='font-size:13px'>{parca}</div></div>",
                 unsafe_allow_html=True)
 
 alt_bilgi("Ana Sayfa")

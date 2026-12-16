@@ -10,7 +10,6 @@ import streamlit as st
 
 BASE = Path(__file__).parent
 DB_PATH = Path(os.environ.get("INTRANET_DB", BASE / "intranet.db"))  # Docker: /data/intranet.db
-LOGO_PATH = BASE / "assets" / "ispark_logo.png"
 
 # Kurumsal renkler (kurumsal kimlik kılavuzundaki HEX kodlarıyla güncelleyin)
 LACIVERT = "#0B3C74"
@@ -38,6 +37,11 @@ def tarih_tr(d=None, gun_adi=True) -> str:
 
 def e(s) -> str:
     return html.escape(str(s if s is not None else ""))
+
+
+def tr_upper(s) -> str:
+    """Türkçe büyük harf: i → İ, ı → I (tarayıcının text-transform'u sayfa dili İngilizce olduğu için I yapıyor)."""
+    return str(s or "").replace("i", "İ").replace("ı", "I").upper()
 
 
 # ---------------------------------------------------------------------------
@@ -182,7 +186,18 @@ def olc(tur, deger, sonuc=None):
 # Görünüm
 # ---------------------------------------------------------------------------
 
-LOGO_URL = "https://ispark.istanbul/wp-content/uploads/2019/02/ispark-web-logo.png"
+LOGO_PATH = BASE / "assets" / "ispark_logo.png"   # kurumsal logo dosyası buraya konur
+
+
+def logo_html(yukseklik=36):
+    """assets/ispark_logo.png varsa onu gömer; yoksa düz yazı gösterir.
+    (ispark.istanbul görselin başka sitelerde gösterilmesine izin vermediği için adresten bağlanmıyor.)"""
+    if LOGO_PATH.exists():
+        import base64
+        veri = base64.b64encode(LOGO_PATH.read_bytes()).decode()
+        return f'<img src="data:image/png;base64,{veri}" alt="İSPARK" style="height:{yukseklik}px;width:auto;flex:0 0 auto">'
+    return (f'<span style="font-size:{round(yukseklik * 0.72)}px;font-weight:700;color:{MAVI_KOYU};letter-spacing:.5px;'
+            f'line-height:1;flex:0 0 auto">İSPARK</span>')
 MAVI_KOYU = "#004B81"
 MAVI = "#005491"
 MAVI_FOOTER = "#005EA1"
@@ -218,7 +233,7 @@ CSS = f"""
   .st-key-menu [data-testid="stPopover"] button {{ padding-right:14px !important; }}
   @media (max-width:1380px) {{ .st-key-menu [data-testid="stPopover"] button {{ padding-right:10px !important; }} }}
   .st-key-menu [data-testid="stPageLink"] p, .st-key-menu [data-testid="stPopover"] button p {{
-      font-weight:600 !important; font-size:12px !important; text-transform:uppercase; color:#0f0f0f !important; letter-spacing:0; white-space:nowrap; }}
+      font-weight:600 !important; font-size:12px !important; color:#0f0f0f !important; letter-spacing:0; white-space:nowrap; }}
   .st-key-menu [data-testid="stPageLink"] a:hover p, .st-key-menu [data-testid="stPopover"] button:hover p {{ color:{MAVI_AKTIF} !important; }}
   .st-key-menu [data-testid="stPageLink"] a[aria-current="page"] p {{ color:{MAVI_AKTIF} !important; }}
   .st-key-logo [data-testid="stPageLink"] a {{ padding:0 !important; }}
@@ -244,12 +259,12 @@ CSS = f"""
   .st-key-kutular [data-testid="stColumn"]:nth-child(even) [data-testid="stPageLink"] a {{ background:{MAVI_KOYU}; }}
   .st-key-kutular [data-testid="stColumn"]:last-child [data-testid="stPageLink"] a {{ background:#555; }}
   .st-key-kutular [data-testid="stPageLink"] a:hover {{ filter:brightness(1.12); }}
-  .st-key-kutular [data-testid="stPageLink"] p {{ color:#fff !important; font-weight:600; font-size:13px; text-transform:uppercase; line-height:1.3; }}
+  .st-key-kutular [data-testid="stPageLink"] p {{ color:#fff !important; font-weight:600; font-size:13px; line-height:1.3; }}
   .st-key-kutular [data-testid="stPageLink"] span[data-testid="stIconMaterial"] {{ color:#fff !important; font-size:34px !important; margin-right:8px; }}
 
   /* Sekmeler ve kartlar */
   [data-baseweb="tab-list"] {{ gap:4px; }}
-  [data-baseweb="tab"] p {{ font-weight:600; font-size:13px; text-transform:uppercase; }}
+  [data-baseweb="tab"] p {{ font-weight:600; font-size:13px; }}
   [data-baseweb="tab"][aria-selected="true"] {{ background:{MAVI_KOYU}; }}
   [data-baseweb="tab"][aria-selected="true"] p {{ color:#fff; }}
   [data-baseweb="tab"] {{ padding:6px 14px !important; }}
@@ -257,16 +272,16 @@ CSS = f"""
   .skart {{ background:#f1f1f1; padding:12px 14px; margin-bottom:10px; min-height:112px; }}
   .skart.onemli {{ border-left:4px solid #C62828; }}
   .skart h4 {{ border-top:3px solid {MAVI_KOYU}; display:inline-block; padding-top:6px; margin:0 0 6px 0;
-      font-size:13.5px; font-weight:700; text-transform:uppercase; color:#222; line-height:1.35; }}
+      font-size:13.5px; font-weight:700; color:#222; line-height:1.35; }}
   .skart .meta {{ font-size:11.5px; color:#666; }}
   .skart a {{ color:#222; text-decoration:none; }}
   .kutu {{ border:1px solid #e1e1e1; padding:10px 12px; margin-bottom:10px; background:#fff; }}
-  .kutu .baslik {{ font-weight:700; color:{MAVI_KOYU}; font-size:12.5px; text-transform:uppercase; margin-bottom:6px; letter-spacing:.3px; }}
+  .kutu .baslik {{ font-weight:700; color:{MAVI_KOYU}; font-size:12.5px; margin-bottom:6px; letter-spacing:.3px; }}
   .stButton button[kind="primary"], .stFormSubmitButton button[kind="primary"] {{ background:{MAVI_KOYU}; border-color:{MAVI_KOYU}; border-radius:0; }}
   .stButton button, .stFormSubmitButton button, .stLinkButton a, .stDownloadButton button {{ border-radius:0; }}
   .sari-buton a {{ background:{SARI_SITE}; color:#222 !important; font-weight:700; font-size:12px; padding:8px 22px; text-decoration:none; display:inline-block; }}
 
-  .bolum {{ font-size:13px; font-weight:700; color:{MAVI_KOYU}; text-transform:uppercase; letter-spacing:.4px;
+  .bolum {{ font-size:13px; font-weight:700; color:{MAVI_KOYU}; letter-spacing:.4px;
       border-bottom:1px solid #e1e1e1; padding-bottom:5px; margin:12px 0 10px 0; }}
   .kart {{ background:#fff; border:1px solid #e1e1e1; padding:11px 14px; margin-bottom:9px; }}
   .kart h4 {{ margin:0 0 3px 0; font-size:14.5px; color:{MAVI_KOYU}; }}
@@ -312,7 +327,7 @@ def css():
 
 
 def bolum(baslik):
-    st.markdown(f'<div class="bolum">{e(baslik)}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="bolum">{e(tr_upper(baslik))}</div>', unsafe_allow_html=True)
 
 
 def sayfa_basligi(baslik, aciklama=None, sorumlu=None):
@@ -338,7 +353,6 @@ MENU = [
                       ("İç İlanlar ve Eğitimler", "views/kariyer.py")]),
     ("Uygulamalar", "views/uygulama_sayfasi.py"),
     ("Öneri ve Şikâyet", "views/oneri.py"),
-    ("Belgeler", [("Politika, Prosedür ve Formlar", "views/belgeler.py"), ("Sık Sorulan Sorular", "views/sss.py")]),
     ("Otoparklar", "views/otoparklar.py"),
 ]
 
@@ -367,22 +381,22 @@ def ust_alan():
     with st.container(key="header", horizontal=True, vertical_alignment="center", gap="small", wrap=False):
         with st.container(key="logo", width="content"):
             st.markdown(f'<div style="display:flex;align-items:center;gap:10px">'
-                        f'<img src="{LOGO_URL}" alt="İSPARK" style="height:36px;width:auto;flex:0 0 auto">'
+                        f'{logo_html(36)}'
                         f'<span style="font-size:10.5px;color:#555;border-left:1px solid #ccc;padding-left:8px;'
                         f'line-height:1.25;white-space:nowrap;flex:0 0 auto" class="logo-yazi">Kurumsal<br>İntranet</span></div>', unsafe_allow_html=True)
         with st.container(key="menu", horizontal=True, vertical_alignment="center", gap=None, wrap=False,
                           horizontal_alignment="center"):
             for ad, hedef in MENU:
                 if isinstance(hedef, str):
-                    st.page_link(hedef, label=ad, width="content")
+                    st.page_link(hedef, label=tr_upper(ad), width="content")
                 else:
-                    with st.popover(ad, type="tertiary"):
+                    with st.popover(tr_upper(ad), type="tertiary"):
                         for alt_ad, alt_hedef in hedef:
                             st.page_link(alt_hedef, label=alt_ad)
         with st.container(key="araclar", horizontal=True, vertical_alignment="center", gap="small", width="content"):
             with st.popover("", icon=":material/search:"):
                 with st.form("ust_arama", border=False):
-                    terim = st.text_input("Ara", placeholder="Kişi, belge, uygulama…")
+                    terim = st.text_input("Ara", placeholder="Kişi, uygulama, duyuru…")
                     if st.form_submit_button("Ara", type="primary") and terim.strip():
                         st.session_state["arama_terimi"] = terim.strip()
                         st.switch_page("views/arama.py")
@@ -430,7 +444,7 @@ def alt_bilgi(sayfa):
             ("İK İŞLEMLERİ", [("İzin İşlemleri", "views/izin.py"), ("Bordro ve Belgeler", "views/bordro.py"),
                               ("İç İlanlar ve Eğitimler", "views/kariyer.py")]),
             ("DESTEK", [("Öneri, Fikir ve Şikâyet", "views/oneri.py"), ("Uygulamalar ve BT Destek", "views/uygulama_sayfasi.py"),
-                        ("Politika ve Prosedürler", "views/belgeler.py"), ("Sık Sorulan Sorular", "views/sss.py")]),
+                        ]),
             ("KURUM HAYATI", [("Paylaşımlar ve Teşekkürler", "views/paylasimlar.py"), ("Anketler", "views/anketler.py"),
                               ("Otoparklarımız", "views/otoparklar.py")]),
         ]
@@ -441,7 +455,7 @@ def alt_bilgi(sayfa):
                     st.page_link(hedef, label=ad)
         with sutunlar[4]:
             st.markdown(f'<div style="background:#fff;padding:8px 10px;display:inline-block;margin-bottom:10px">'
-                        f'<img src="{LOGO_URL}" alt="İSPARK" style="height:34px"></div>'
+                        f'{logo_html(34)}</div>'
                         '<div style="font-size:11.5px;line-height:1.6">Genel Müdürlük<br>Yamanevler Mah. Alemdağ Cad.<br>'
                         'Karacabey Sok. No:4 Ümraniye / İstanbul<br>Faks: 0216 635 00 83<br>KEP: ispark@hs03.kep.tr</div>',
                         unsafe_allow_html=True)

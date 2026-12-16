@@ -10,7 +10,7 @@ def tr_kucuk(s: str) -> str:
 
 terim = st.session_state.get("arama_terimi", "")
 sayfa_basligi("Arama sonuçları")
-yeni = st.text_input("Aranacak ifade", value=terim, placeholder="Kişi, belge, uygulama, duyuru…")
+yeni = st.text_input("Aranacak ifade", value=terim, placeholder="Kişi, uygulama, duyuru, fikir…")
 if yeni != terim:
     st.session_state["arama_terimi"] = terim = yeni.strip()
 
@@ -29,14 +29,12 @@ def eslesir(*alanlar):
 
 kisiler = [p for p in q("SELECT * FROM personel") if eslesir(p["ad"], p["unvan"], p["birim"], p["uzmanlik"], p["lokasyon"])]
 uyg = [u for u in UYGULAMALAR if eslesir(*u)]
-belge = [b for b in q("SELECT * FROM belgeler") if eslesir(b["kod"], b["ad"], b["kategori"], b["ozet"], b["tur"])]
 icerik = [c for c in q("SELECT * FROM icerik ORDER BY yayin DESC") if eslesir(c["baslik"], c["ozet"], c["metin"], c["kategori"])]
-sss = [s for s in q("SELECT * FROM sss") if eslesir(s["konu"], s["soru"], s["cevap"])]
 etk = [x for x in q("SELECT * FROM etkinlikler") if eslesir(x["ad"], x["aciklama"], x["tur"])]
 ilan = [x for x in q("SELECT * FROM ilanlar") if eslesir(x["baslik"], x["aciklama"], x["birim"], x["tur"])]
 
 fikir = [o for o in q("SELECT * FROM oneriler WHERE panoda=1") if eslesir(o["baslik"], o["metin"], o["alan"], o["tur"])]
-toplam = sum(map(len, [kisiler, uyg, belge, icerik, sss, etk, ilan, fikir]))
+toplam = sum(map(len, [kisiler, uyg, icerik, etk, ilan, fikir]))
 if st.session_state.get("_son_olculen") != terim:
     olc("arama", terim, toplam)
     st.session_state["_son_olculen"] = terim
@@ -44,15 +42,8 @@ if st.session_state.get("_son_olculen") != terim:
 st.markdown(f"<div class='kucuk'>“{e(terim)}” için {toplam} sonuç</div>", unsafe_allow_html=True)
 
 if toplam == 0:
-    st.warning("Sonuç bulunamadı. Farklı bir kelime deneyin ya da Sık Sorulan Sorular sayfasına bakın. "
+    st.warning("Sonuç bulunamadı. Farklı bir kelime deneyin. "
                "Bu arama, içerik ekibinin eksikleri görebilmesi için kaydedildi.")
-
-if sss:
-    bolum(f"Sık sorulan sorular ({len(sss)})")
-    for s in sss:
-        with st.expander(s["soru"]):
-            st.write(s["cevap"])
-            st.caption(f"Sorumlu birim: {s['sorumlu']}")
 
 if kisiler:
     bolum(f"Kişiler ({len(kisiler)})")
@@ -67,15 +58,6 @@ if uyg:
     cols = st.columns(4)
     for i, u in enumerate(uyg):
         cols[i % 4].link_button(u[0], url(u[0]), use_container_width=True, help=u[1])
-
-if belge:
-    bolum(f"Politika, prosedür ve formlar ({len(belge)})")
-    for b in belge:
-        st.markdown(f"<div class='liste-satir'><b>{e(b['kod'])}</b> · {e(b['ad'])} "
-                    f"<span class='rozet'>{e(b['tur'])}</span> <span class='kucuk'>v{e(b['versiyon'])} · "
-                    f"Sahibi: {e(b['sahibi'])}</span><br><span class='kucuk'>{e(b['ozet'])}</span></div>",
-                    unsafe_allow_html=True)
-    st.page_link("views/belgeler.py", label="Belge kütüphanesine git →")
 
 if icerik:
     bolum(f"Haber ve duyurular ({len(icerik)})")

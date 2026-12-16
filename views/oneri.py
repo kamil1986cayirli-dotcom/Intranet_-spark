@@ -93,15 +93,15 @@ with t_yeni:
                                 "'Takip kodu sorgula' sekmesinden görebilirsiniz.")
     with sag:
         st.markdown(
-            "<div class='kutu'><div class='baslik'>Süreç nasıl işliyor?</div><div style='font-size:13px;line-height:1.7'>"
+            "<div class='kutu'><div class='baslik'>SÜREÇ NASIL İŞLİYOR?</div><div style='font-size:13px;line-height:1.7'>"
             "<b>1. Alındı</b> · Gönderiniz İK'ya ulaşır, 3 iş günü içinde ilgili birime yönlendirilir.<br>"
             "<b>2. Değerlendiriliyor</b> · Sorumlu birim inceler, gerekirse sizinle görüşür.<br>"
             "<b>3. Karar</b> · Kabul edildi, uygulamaya alındı ya da gerekçesiyle reddedildi.<br>"
             "<b>4. Yanıt</b> · Sonuç size ve fikir panosunda herkese duyurulur.</div></div>"
-            "<div class='kutu'><div class='baslik'>Gizlilik</div><div style='font-size:13px;line-height:1.7'>"
+            "<div class='kutu'><div class='baslik'>GİZLİLİK</div><div style='font-size:13px;line-height:1.7'>"
             "Şikâyetler fikir panosunda <b>yayımlanmaz</b>.<br>Anonim gönderimlerde adınız kaydedilmez.<br>"
             "Kişilere yönelik hakaret ve kişisel veri içeren gönderiler değerlendirmeye alınmaz.</div></div>"
-            "<div class='kutu'><div class='baslik'>Acil durumlar</div><div style='font-size:13px;line-height:1.7'>"
+            "<div class='kutu'><div class='baslik'>ACİL DURUMLAR</div><div style='font-size:13px;line-height:1.7'>"
             "İş kazası ya da can güvenliğini tehdit eden durumlarda önce 112'yi arayın ve bölge şefinize haber verin. "
             "Bilgisayar ve sistem arızaları için: <b>BT Destek 1500</b>.</div></div>", unsafe_allow_html=True)
 

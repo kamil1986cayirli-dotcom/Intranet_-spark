@@ -9,12 +9,12 @@ Streamlit ile hazırlanmış, görev odaklı bilgi mimarisine sahip kurumsal int
 | Haberler ve Duyurular | Haber ve duyuru listesi (filtre, okuma onayı), Etkinlik takvimi (katılım kaydı) |
 | Kişiler ve Birimler | Personel rehberi (kart/liste, uzmanlık araması), Organizasyon şeması |
 | İzin, Bordro ve Kariyer | İzin talebi ve yönetici onayı, bordro ve belge talepleri, iç ilanlar / eğitim / mentorluk |
-| Uygulamalar ve Talepler | Uygulama kataloğu (favoriler, SSO), BT / İdari İşler / İSG talepleri, politika-prosedür-form kütüphanesi, SSS |
+| Uygulamalar | Uygulama kataloğu (favoriler, SSO) |
 | Saha ve Otoparklar | 193 İSPARK otoparkı: harita, kapasite, anlık doluluk (İBB Açık Veri) |
 | Kurum Hayatı | Paylaşımlar ve teşekkür kartları, anketler, öneri / şikâyet (anonim) |
 | Yönetim | Kullanım ve arama analitiği, içerik yayınlama, içerik güncelliği, talep / öneri yanıtlama, geri bildirimler |
 
-Her sayfada: sağ üstte aynı yerde tek arama kutusu (kişi, belge, uygulama, duyuru, SSS), sayfa sonunda mikro geri bildirim ("bilgi güncel değil" bildirimi dahil), içerik sorumlusu ve tarih bilgisi.
+Her sayfada: sağ üstte aynı yerde tek arama kutusu (kişi, uygulama, duyuru, fikir), sayfa sonunda mikro geri bildirim ("bilgi güncel değil" bildirimi dahil), içerik sorumlusu ve tarih bilgisi.
 
 ## Yayınlama (Streamlit Cloud)
 1. share.streamlit.io → **Create app** → `kamil1986cayirli-dotcom/Intranet_-spark`, `main`, `app.py`
@@ -24,7 +24,7 @@ Her sayfada: sağ üstte aynı yerde tek arama kutusu (kişi, belge, uygulama, d
 ## Notlar
 - Veriler SQLite'tadır (`intranet.db`); Streamlit Cloud yeniden başlatıldığında örnek veriye döner. Test sonunda Yönetim ekranından CSV indirin.
 - Kişi kayıtları örnektir; canlıda İK sisteminden, giriş SSO'dan gelecektir.
-- Logo `core.py` içindeki `LOGO_URL` ile ispark.istanbul'dan gelir. Renkler: `core.py` (`MAVI_KOYU`, `MAVI`, `MAVI_FOOTER`, `SARI_SITE`).
+- Logo: `assets/ispark_logo.png` dosyası eklenirse gösterilir, yoksa "İSPARK" yazısı çıkar (ispark.istanbul görselin dış sitelerde gösterilmesine izin vermiyor). Renkler: `core.py` (`MAVI_KOYU`, `MAVI`, `MAVI_FOOTER`, `SARI_SITE`).
 - "İSPARK'tan haberler" sekmesi ispark.istanbul ana sayfasındaki haberleri okur; erişilemezse son bilinen listeyi gösterir.
 - Uygulama adresleri: `uygulamalar.py` (şimdilik hepsi https://ispark.istanbul).
 - Dış kaynaklar: Open-Meteo (hava), TRT Haber ve AA RSS (gündem), İBB Açık Veri İSPARK servisi (doluluk). Erişilemezse sayfa yedek içerikle çalışır.
