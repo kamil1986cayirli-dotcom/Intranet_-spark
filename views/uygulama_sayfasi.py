@@ -46,5 +46,5 @@ for g in gruplar:
 
 if ara:
     olc("uygulama_arama", ara)
-st.caption("Erişiminiz olmayan bir uygulama için: Talepler > Bilgi Sistemleri > Uygulama yetki talebi.")
+st.caption("Erişiminiz olmayan bir uygulama için: Uygulamalar > BT Destek Talebi ya da BT Destek 1500.")
 alt_bilgi("Uygulamalar")

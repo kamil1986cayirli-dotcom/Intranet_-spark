@@ -84,6 +84,14 @@ CREATE TABLE IF NOT EXISTS talepler (       -- BT / idari / İK belge / öneri-�
 CREATE TABLE IF NOT EXISTS izinler (id INTEGER PRIMARY KEY AUTOINCREMENT, personel TEXT, tur TEXT,
     baslangic TEXT, bitis TEXT, gun REAL, vekil TEXT, aciklama TEXT,
     durum TEXT DEFAULT 'Onay Bekliyor', tarih TEXT);
+CREATE TABLE IF NOT EXISTS oneriler (      -- öneri, fikir, şikâyet, teşekkür
+    id INTEGER PRIMARY KEY AUTOINCREMENT, tur TEXT, alan TEXT, birim TEXT, baslik TEXT, metin TEXT,
+    fayda TEXT, gizlilik TEXT, gonderen TEXT, gonderen_birim TEXT, takip_kodu TEXT,
+    durum TEXT DEFAULT 'Alındı', sorumlu TEXT, cevap TEXT, panoda INTEGER DEFAULT 0,
+    tarih TEXT, guncelleme TEXT);
+CREATE TABLE IF NOT EXISTS oneri_destek (oneri_id INTEGER, kullanici TEXT, PRIMARY KEY (oneri_id, kullanici));
+CREATE TABLE IF NOT EXISTS oneri_yorum (id INTEGER PRIMARY KEY AUTOINCREMENT, oneri_id INTEGER, yazan TEXT,
+    metin TEXT, tarih TEXT);
 CREATE TABLE IF NOT EXISTS favoriler (kullanici TEXT, uygulama TEXT, PRIMARY KEY (kullanici, uygulama));
 CREATE TABLE IF NOT EXISTS olcum (id INTEGER PRIMARY KEY AUTOINCREMENT, tur TEXT, deger TEXT,
     sonuc INTEGER, kullanici TEXT, tarih TEXT);  -- sayfa görüntüleme ve arama kayıtları
@@ -124,6 +132,10 @@ def init_db():
     if con.execute("SELECT COUNT(*) FROM icerik").fetchone()[0] == 0:
         from ornek_veri import yukle
         yukle(con)
+        con.commit()
+    if con.execute("SELECT COUNT(*) FROM oneriler").fetchone()[0] == 0:
+        from ornek_veri import yukle_oneriler
+        yukle_oneriler(con)
         con.commit()
     con.close()
     return True
@@ -324,7 +336,7 @@ MENU = [
     ("İK İşlemleri", [("İzin İşlemleri", "views/izin.py"), ("Bordro ve Belge Talepleri", "views/bordro.py"),
                       ("İç İlanlar ve Eğitimler", "views/kariyer.py")]),
     ("Uygulamalar", "views/uygulama_sayfasi.py"),
-    ("Talepler", "views/talepler.py"),
+    ("Öneri ve Şikâyet", "views/oneri.py"),
     ("Belgeler", [("Politika, Prosedür ve Formlar", "views/belgeler.py"), ("Sık Sorulan Sorular", "views/sss.py")]),
     ("Otoparklar", "views/otoparklar.py"),
 ]
@@ -408,7 +420,7 @@ def alt_bilgi(sayfa):
         '<span style="font-size:30px">☏</span><div><div class="buyuk">BT DESTEK 1500</div>'
         '<div class="kucuk2">ARIZA VE YETKİ TALEPLERİ İÇİN DAHİLİ 1500</div></div></div>'
         '<div class="kucuk2" style="text-align:right">Vatandaş başvuruları: <b>ALO 153</b> (1 ve 6)<br>'
-        'Öneri ve şikâyetlerinizi anonim de iletebilirsiniz</div></div>', unsafe_allow_html=True)
+        'Fikir, öneri ve şikâyetlerinizi intranetten anonim de iletebilirsiniz</div></div>', unsafe_allow_html=True)
     with st.container(key="footer"):
         sutunlar = st.columns([1, 1, 1, 1, 0.9])
         gruplar = [
@@ -416,10 +428,10 @@ def alt_bilgi(sayfa):
                           ("Personel Rehberi", "views/rehber.py"), ("Organizasyon Şeması", "views/organizasyon.py")]),
             ("İK İŞLEMLERİ", [("İzin İşlemleri", "views/izin.py"), ("Bordro ve Belgeler", "views/bordro.py"),
                               ("İç İlanlar ve Eğitimler", "views/kariyer.py")]),
-            ("DESTEK", [("Talep Oluştur", "views/talepler.py"), ("Uygulamalar", "views/uygulama_sayfasi.py"),
+            ("DESTEK", [("Öneri, Fikir ve Şikâyet", "views/oneri.py"), ("Uygulamalar ve BT Destek", "views/uygulama_sayfasi.py"),
                         ("Politika ve Prosedürler", "views/belgeler.py"), ("Sık Sorulan Sorular", "views/sss.py")]),
             ("KURUM HAYATI", [("Paylaşımlar ve Teşekkürler", "views/paylasimlar.py"), ("Anketler", "views/anketler.py"),
-                              ("Öneri ve Şikâyet", "views/oneri.py"), ("Otoparklarımız", "views/otoparklar.py")]),
+                              ("Otoparklarımız", "views/otoparklar.py")]),
         ]
         for col, (baslik, linkler) in zip(sutunlar, gruplar):
             with col:

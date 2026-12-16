@@ -35,7 +35,8 @@ sss = [s for s in q("SELECT * FROM sss") if eslesir(s["konu"], s["soru"], s["cev
 etk = [x for x in q("SELECT * FROM etkinlikler") if eslesir(x["ad"], x["aciklama"], x["tur"])]
 ilan = [x for x in q("SELECT * FROM ilanlar") if eslesir(x["baslik"], x["aciklama"], x["birim"], x["tur"])]
 
-toplam = sum(map(len, [kisiler, uyg, belge, icerik, sss, etk, ilan]))
+fikir = [o for o in q("SELECT * FROM oneriler WHERE panoda=1") if eslesir(o["baslik"], o["metin"], o["alan"], o["tur"])]
+toplam = sum(map(len, [kisiler, uyg, belge, icerik, sss, etk, ilan, fikir]))
 if st.session_state.get("_son_olculen") != terim:
     olc("arama", terim, toplam)
     st.session_state["_son_olculen"] = terim
@@ -86,6 +87,14 @@ if icerik:
         if c2.button("Aç", key=f"ara_ic_{c['id']}"):
             st.session_state["icerik_id"] = c["id"]
             st.switch_page("views/haberler.py")
+
+if fikir:
+    bolum(f"Fikir panosu ({len(fikir)})")
+    for o in fikir:
+        st.markdown(f"<div class='liste-satir'><b>{e(o['baslik'])}</b> <span class='rozet'>{e(o['tur'])}</span>"
+                    f"<span class='rozet'>{e(o['durum'])}</span><br><span class='kucuk'>{e(o['metin'][:140])}</span></div>",
+                    unsafe_allow_html=True)
+    st.page_link("views/oneri.py", label="Fikir panosuna git →")
 
 if etk or ilan:
     bolum("Etkinlik, ilan ve eğitimler")

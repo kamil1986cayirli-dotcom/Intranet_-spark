@@ -39,7 +39,7 @@ with st.container(key="kutular"):
     cols = st.columns(5, gap=None)
     kutular = [("İzin talebi", "views/izin.py", ":material/event_available:"),
                ("Bordro ve belgeler", "views/bordro.py", ":material/description:"),
-               ("BT destek talebi", "views/talepler.py", ":material/support_agent:"),
+               ("Fikir ve öneri", "views/oneri.py", ":material/lightbulb:"),
                ("Personel rehberi", "views/rehber.py", ":material/groups:"),
                ("Otopark doluluk", "views/otoparklar.py", ":material/local_parking:")]
     for col, (ad, hedef, ikon) in zip(cols, kutular):
@@ -136,6 +136,9 @@ with sag:
         for t in q("SELECT * FROM talepler WHERE gonderen=? AND durum NOT IN ('Çözüldü','Kapatıldı') "
                    "ORDER BY id DESC LIMIT 3", (k["ad"],)):
             satirlar.append(f"TL-{t['id']:05d} {e(t['konu'])} <span class='rozet'>{e(t['durum'])}</span>")
+        for o in q("SELECT * FROM oneriler WHERE gonderen=? AND durum NOT IN ('Uygulandı','Reddedildi','Kapatıldı') "
+                   "ORDER BY id DESC LIMIT 3", (k["ad"],)):
+            satirlar.append(f"{e(o['tur'])}: {e(o['baslik'])} <span class='rozet'>{e(o['durum'])}</span>")
         icerik = "".join(f"<div class='liste-satir'>{s}</div>" for s in satirlar) or \
             "<div class='kucuk'>Bekleyen işiniz yok.</div>"
         st.markdown(f"<div class='kutu'><div class='baslik'>Bekleyen işlerim</div>{icerik}</div>", unsafe_allow_html=True)

@@ -29,7 +29,7 @@ if not st.session_state.get("yonetici"):
         st.error("Şifre hatalı.")
     st.stop()
 
-t = st.tabs(["Kullanım ve arama", "İçerik yayınla", "İçerik güncelliği", "Talepler", "Öneri / şikâyet",
+t = st.tabs(["Kullanım ve arama", "İçerik yayınla", "İçerik güncelliği", "Belge ve izin talepleri", "Öneri, fikir ve şikâyet",
              "Sayfa geri bildirimleri", "Etkinlik ve ilanlar"])
 
 # 1) Ölçümleme
@@ -135,7 +135,7 @@ def durum_editor(kanal_sql, params, durumlar, anahtar):
 
 
 with t[3]:
-    st.markdown("**Bilgi Sistemleri, İdari İşler, İSG ve İK belge talepleri**")
+    st.markdown("**İK belge talepleri**")
     durum_editor("kanal!='Öneri/Şikâyet'", (), ["Alındı", "İşlemde", "Bilgi bekleniyor", "Çözüldü", "Kapatıldı"], "talep_ed")
     st.markdown("**İzin talepleri**")
     iz = pd.DataFrame([dict(r) for r in q("SELECT * FROM izinler ORDER BY id DESC")])
@@ -144,7 +144,8 @@ with t[3]:
     else:
         st.dataframe(iz, hide_index=True, use_container_width=True)
 with t[4]:
-    durum_editor("kanal='Öneri/Şikâyet'", (), ["Alındı", "İnceleniyor", "Çözüldü", "Kapatıldı"], "oneri_ed")
+    from views_oneri_yonetim import oneri_yonetimi
+    oneri_yonetimi()
 with t[5]:
     gb = pd.DataFrame([dict(r) for r in q("SELECT sayfa, tur, puan, metin, gonderen, tarih FROM geri_bildirim ORDER BY id DESC")])
     if gb.empty:

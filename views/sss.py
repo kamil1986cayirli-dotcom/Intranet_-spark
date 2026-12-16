@@ -13,5 +13,5 @@ for s in kayitlar:
         with st.expander(f"{s['soru']}"):
             st.write(s["cevap"])
             st.caption(f"Konu: {s['konu']} · Sorumlu birim: {s['sorumlu']}")
-st.caption("Aradığınızı bulamadınız mı? Talepler sayfasından ilgili birime sorabilirsiniz.")
+st.caption("Aradığınızı bulamadınız mı? Öneri, Fikir ve Şikâyet sayfasından iletebilir ya da BT Destek 1500'ü arayabilirsiniz.")
 alt_bilgi("SSS")

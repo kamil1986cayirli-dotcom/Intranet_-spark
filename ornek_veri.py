@@ -179,7 +179,7 @@ def yukle(con):
          "İzin İşlemleri sayfasında görebilirsiniz.", "İnsan Kaynakları"),
         ("Bordro", "Bordroma nereden ulaşırım?", "İK İşlemleri > Bordro ve Belge Talepleri sayfasından son 6 ayın bordrosunu "
          "görüntüleyebilirsiniz.", "İnsan Kaynakları"),
-        ("BT", "Şifremi unuttum, ne yapmalıyım?", "Talepler > Bilgi Sistemleri > Şifre sıfırlama "
+        ("BT", "Şifremi unuttum, ne yapmalıyım?", "Uygulamalar > BT Destek Talebi üzerinden şifre sıfırlama "
          "seçeneğiyle talep açın ya da BT Destek Dahili 1500'ü arayın.", "Bilgi Sistemleri"),
         ("BT", "ChatGPT gibi yapay zekâ araçlarını kullanabilir miyim?", "Yalnızca onaylı araçlar ve kişisel/"
          "kurumsal veri içermeyen içeriklerle kullanılabilir. Ayrıntılar BS-PR-03 prosedüründedir.",
@@ -187,7 +187,7 @@ def yukle(con):
         ("Belge", "Çalışma belgesi nasıl alırım?", "İK İşlemleri > Bordro ve Belge Talepleri sayfasından talep oluşturun; "
          "belge 2 iş günü içinde e-postanıza gönderilir.", "İnsan Kaynakları"),
         ("Saha", "Kaza veya ramak kala olayı nasıl bildirilir?", "Önce sahayı güvene alın, bölge şefinize haber "
-         "verin; ardından İSG-FR-01 formunu doldurun ya da Talepler > İş Sağlığı ve Güvenliği bildirimi kullanın.",
+         "verin; ardından İSG-FR-01 formunu doldurun ve İSG uzmanına iletin.",
          "İş Sağlığı ve Güvenliği"),
         ("Masraf", "Görev yolculuğu masrafımı nasıl beyan ederim?", "Mİ-PR-02 prosedürüne göre fişlerle birlikte "
          "Mali İşler'e 15 gün içinde iletilir.", "Mali İşler"),
@@ -214,3 +214,49 @@ def yukle(con):
     con.execute("INSERT INTO anketler (soru,secenekler,bitis) VALUES (?,?,?)",
                 ("Yemekhane hizmetinden memnuniyetiniz?",
                  json.dumps(["Çok memnunum", "Memnunum", "Kararsızım", "Memnun değilim"], ensure_ascii=False), g(12)))
+
+
+ONERI_ORNEK = [
+    # tur, alan, birim, baslik, metin, fayda, gizlilik, gonderen, gonderen_birim, durum, sorumlu, cevap, panoda, gun
+    ("Fikir", "Müşteri deneyimi", "Saha Operasyon", "Çıkışta QR kodla ödeme",
+     "Kapalı otopark çıkışlarında kasada beklemeyi azaltmak için bilet üzerindeki QR kodla mobilden ödeme yapılabilsin.",
+     "Yoğun saatlerde çıkış kuyruğu kısalır, kasa personelinin yükü azalır.", "Açık", "Fatma Kılıç", "Saha Operasyon",
+     "Değerlendiriliyor", "Bilgi Sistemleri", "Akıllı otopark projesi kapsamında fizibilitesi çalışılıyor.", 1, -9),
+    ("Öneri", "Çalışma ortamı", "İdari İşler", "Saha ekipleri için kışlık mont yenilemesi",
+     "Açık otoparklarda çalışan arkadaşların montları yıprandı; kış başlamadan yenilenmesini öneriyorum.",
+     "Çalışan sağlığı ve kurumsal görünüm.", "Açık", "Emre Doğan", "Saha Operasyon",
+     "Uygulamaya alındı", "İdari İşler", "Satın alma süreci başlatıldı, dağıtım Ocak ayının ilk haftası yapılacak.", 1, -20),
+    ("Fikir", "Organizasyon ve süreçler", "İnsan Kaynakları", "Yeni başlayanlar için saha buddy programı",
+     "Sahaya yeni başlayan arkadaşlara ilk iki hafta deneyimli bir çalışma arkadaşının eşlik etmesi.",
+     "Uyum süresi kısalır, ilk aylardaki işten ayrılmalar azalır.", "Açık", "Hakan Arslan", "Saha Operasyon",
+     "Kabul edildi", "İnsan Kaynakları", "2027 ilk çeyreğinde pilot olarak Avrupa bölgesinde başlatılacak.", 1, -15),
+    ("Öneri", "Bilgi sistemleri", "Bilgi Sistemleri", "Vardiya planının mobilden görülmesi",
+     "Vardiya planı şu an WhatsApp gruplarından paylaşılıyor. Saha uygulamasında görülebilirse karışıklık azalır.",
+     "Yanlış vardiya ve iletişim kopukluğu azalır.", "Anonim", "", "",
+     "Alındı", "", "", 1, -2),
+    ("Şikâyet", "Çalışma ortamı", "İdari İşler", "Servis güzergâhında gecikmeler",
+     "Anadolu yakası akşam servisi son iki haftadır 20-25 dakika geç kalkıyor.",
+     "", "Anonim", "", "", "Değerlendiriliyor", "İdari İşler", "Servis firmasıyla görüşüldü, güzergâh gözden geçiriliyor.", 0, -6),
+]
+
+
+def yukle_oneriler(con):
+    import secrets
+    for r in ONERI_ORNEK:
+        tur, alan, birim, baslik, metin, fayda, giz, gon, gbirim, durum, sor, cevap, pano, gun = r
+        kod = f"ÖŞ-{secrets.randbelow(9000) + 1000}-{secrets.token_hex(2).upper()}"
+        con.execute("INSERT INTO oneriler (tur,alan,birim,baslik,metin,fayda,gizlilik,gonderen,gonderen_birim,"
+                    "takip_kodu,durum,sorumlu,cevap,panoda,tarih,guncelleme) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (tur, alan, birim, baslik, metin, fayda, giz, gon, gbirim, kod, durum, sor, cevap, pano,
+                     z(gun, "10:15"), z(gun + 1, "16:40") if cevap else z(gun, "10:15")))
+    destek = {1: ["Murat Kaya", "Serkan Bulut", "Zeynep Koç", "Okan Yalın", "Emre Doğan", "Yusuf Er", "Tolga Sezer"],
+              2: ["Fatma Kılıç", "Serkan Bulut", "Yusuf Er", "Hakan Arslan"],
+              3: ["Merve Ateş", "Murat Kaya", "Fatma Kılıç", "Emre Doğan", "Ayşe Demir"],
+              4: ["Fatma Kılıç", "Hakan Arslan", "Emre Doğan", "Serkan Bulut", "Murat Kaya", "Yusuf Er"]}
+    for oid, kisiler in destek.items():
+        for k in kisiler:
+            con.execute("INSERT OR IGNORE INTO oneri_destek VALUES (?,?)", (oid, k))
+    con.execute("INSERT INTO oneri_yorum (oneri_id,yazan,metin,tarih) VALUES (?,?,?,?)",
+                (1, "Okan Yalın", "Çağrı merkezine en çok gelen konulardan biri çıkıştaki bekleme, destekliyorum.", z(-8, "11:20")))
+    con.execute("INSERT INTO oneri_yorum (oneri_id,yazan,metin,tarih) VALUES (?,?,?,?)",
+                (4, "Serkan Bulut", "Anadolu bölgesinde de aynı sorunu yaşıyoruz.", z(-1, "09:05")))

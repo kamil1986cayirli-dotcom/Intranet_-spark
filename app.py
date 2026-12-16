@@ -18,13 +18,12 @@ sayfalar = [
     st.Page("views/bordro.py", title="Bordro ve Belge Talepleri"),
     st.Page("views/kariyer.py", title="İç İlanlar ve Eğitimler"),
     st.Page("views/uygulama_sayfasi.py", title="Uygulamalar ve Araçlar"),
-    st.Page("views/talepler.py", title="Talep Oluştur ve Takip Et"),
     st.Page("views/belgeler.py", title="Politika, Prosedür ve Formlar"),
     st.Page("views/sss.py", title="Sık Sorulan Sorular"),
     st.Page("views/otoparklar.py", title="Otoparklarımız"),
     st.Page("views/paylasimlar.py", title="Paylaşımlar ve Teşekkürler"),
     st.Page("views/anketler.py", title="Anketler"),
-    st.Page("views/oneri.py", title="Öneri ve Şikâyet"),
+    st.Page("views/oneri.py", title="Öneri, Fikir ve Şikâyet"),
     st.Page("views/yonetim.py", title="İçerik ve Talep Yönetimi"),
 ]
 
